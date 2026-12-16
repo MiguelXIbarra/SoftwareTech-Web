@@ -1460,6 +1460,10 @@
         btnImport.style.display = 'inline-flex';
 
         data.available.forEach((u, idx) => {
+            const initialRole = u.suggested_role || (u.clickup_role == 2 || u.clickup_role == 1 ? 'admin' : 'empleado');
+            const initialRoleLabel = u.suggested_role_label || (initialRole === 'admin' ? 'Administrador' : 'Empleado');
+            const clickupBadge = u.clickup_role_label || (u.clickup_role == 2 ? 'Admin' : 'Miembro');
+
             const tr = document.createElement('tr');
             tr.style.borderBottom = '1px solid rgba(255,255,255,0.06)';
             tr.innerHTML = `
@@ -1470,7 +1474,10 @@
                     </label>
                 </td>
                 <td style="padding: 12px 10px; vertical-align: middle;">
-                    <span class="fw-bold text-white">${u.name}</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold text-white">${u.name}</span>
+                        <span class="badge" style="font-size: 0.65rem; background: rgba(167, 139, 250, 0.15); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.25);">ClickUp: ${clickupBadge}</span>
+                    </div>
                 </td>
                 <td style="padding: 12px 10px; vertical-align: middle;">
                     <span class="font-mono text-white-50 small">${u.email}</span>
@@ -1480,19 +1487,19 @@
                 </td>
                 <td style="padding: 12px 10px; vertical-align: middle;">
                     <div class="hud-role-dropdown" id="hudRoleDropdown_${idx}">
-                        <input type="hidden" class="clickup-role-input" data-idx="${idx}" value="empleado">
+                        <input type="hidden" class="clickup-role-input" data-idx="${idx}" value="${initialRole}">
                         <button type="button" class="hud-role-trigger" onclick="toggleRoleDropdown(${idx}, event)">
-                            <span id="roleLabel_${idx}">Empleado</span>
+                            <span id="roleLabel_${idx}">${initialRoleLabel}</span>
                             <i class="fas fa-chevron-down ms-2" style="font-size: 0.65rem; color: #a78bfa;"></i>
                         </button>
                         <div class="hud-role-menu" id="roleMenu_${idx}">
-                            <div class="hud-role-option selected" onclick="selectRoleOption(${idx}, 'empleado', 'Empleado', event)">
+                            <div class="hud-role-option ${initialRole === 'empleado' ? 'selected' : ''}" onclick="selectRoleOption(${idx}, 'empleado', 'Empleado', event)">
                                 <i class="fas fa-user text-white-50 me-2" style="font-size: 0.75rem;"></i> Empleado
                             </div>
-                            <div class="hud-role-option" onclick="selectRoleOption(${idx}, 'admin', 'Administrador', event)">
+                            <div class="hud-role-option ${initialRole === 'admin' ? 'selected' : ''}" onclick="selectRoleOption(${idx}, 'admin', 'Administrador', event)">
                                 <i class="fas fa-user-shield text-warning me-2" style="font-size: 0.75rem;"></i> Administrador
                             </div>
-                            <div class="hud-role-option" onclick="selectRoleOption(${idx}, 'superadmin', 'Superadministrador', event)">
+                            <div class="hud-role-option ${initialRole === 'superadmin' ? 'selected' : ''}" onclick="selectRoleOption(${idx}, 'superadmin', 'Superadministrador', event)">
                                 <i class="fas fa-crown text-info me-2" style="font-size: 0.75rem;"></i> Superadministrador
                             </div>
                         </div>

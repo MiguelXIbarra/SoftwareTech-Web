@@ -1177,7 +1177,7 @@
                         <select id="assetTipoSelect" class="form-select font-mono" style="background: #030712; border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 0.85rem; padding: 8px 12px; border-radius: 8px;">
                             <option value="" style="background: #080d1a;">Auto-detectar por extensión</option>
                             <option value="Código / Archivo" style="background: #080d1a;">Código / Archivo Comprimido (ZIP, RAR, 7Z)</option>
-                            <option value="Documento" style="background: #080d1a;">Documento (PDF, DOCX, XLSX)</option>
+                            <option value="Documento" style="background: #080d1a;">Documento (PDF, DOCX, XLSX, PPTX)</option>
                             <option value="Diseño / Imagen" style="background: #080d1a;">Diseño / Gráficos (PNG, JPG, SVG, Figma)</option>
                             <option value="Ejecutable / App" style="background: #080d1a;">Ejecutable / Aplicación (APK, IPA, EXE)</option>
                             <option value="Video" style="background: #080d1a;">Video / Grabación (MP4, WEBM)</option>
@@ -1233,11 +1233,24 @@
 
             <form id="formMilestones" onsubmit="submitSaveMilestones(event)">
                 <div class="modal-body px-4 py-3">
-                    <!-- Barra de acciones rápidas -->
-                    <div class="d-flex align-items-center justify-content-between p-2 mb-3 rounded" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06);">
-                        <span class="text-white-50 font-mono" style="font-size: 0.75rem;">
-                            <i class="fas fa-info-circle text-info me-1"></i> Asigna el precio por hito o personaliza:
-                        </span>
+                    <!-- Barra de acciones rápidas y Selector de Moneda -->
+                    <div class="d-flex flex-wrap align-items-center justify-content-between p-2 mb-3 rounded gap-2" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.06);">
+                        <!-- Selector de Moneda (MXN / USD) -->
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-white-50 font-mono" style="font-size: 0.75rem;">
+                                <i class="fas fa-coins text-info me-1"></i> Moneda:
+                            </span>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Selección de divisa" style="background: #030712; padding: 2px; border-radius: 8px; border: 1px solid rgba(0, 212, 255, 0.25);">
+                                <button type="button" id="btnCurrencyMXN" class="btn btn-sm py-1 px-2.5 font-mono fw-bold" onclick="setMilestonesCurrency('MXN')" style="font-size: 0.72rem; border-radius: 6px; transition: all 0.2s;">
+                                    🇲🇽 MXN
+                                </button>
+                                <button type="button" id="btnCurrencyUSD" class="btn btn-sm py-1 px-2.5 font-mono fw-bold" onclick="setMilestonesCurrency('USD')" style="font-size: 0.72rem; border-radius: 6px; transition: all 0.2s;">
+                                    🇺🇸 USD
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Botones de Acción -->
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-sm" onclick="loadDefault4Phases()" style="background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.3); color: #00d4ff; font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; font-weight: 600;">
                                 <i class="fas fa-magic me-1"></i> 4 Fases Estándar
@@ -1256,7 +1269,7 @@
                     <!-- Resumen del total -->
                     <div class="d-flex justify-content-between align-items-center mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.06);">
                         <span class="font-mono text-white-50" style="font-size: 0.8rem;">Total cotizado del proyecto:</span>
-                        <span class="font-mono fw-bold text-info" id="milestonesTotalSum" style="font-size: 1.1rem;">$0.00 USD</span>
+                        <span class="font-mono fw-bold text-info" id="milestonesTotalSum" style="font-size: 1.1rem;">$0.00 MXN</span>
                     </div>
                 </div>
 
@@ -1468,6 +1481,7 @@
                     .then(response => response.json())
                     .then(data => {
                         currentOpenProjectId = data.id;
+                        currentProjectDataCurrency = data.currency || 'MXN';
                         currentProjectMilestonesData = data.milestones || [];
                         document.getElementById('modalProjectName').innerText = data.nombre || 'SYSTEM_OFFLINE';
                         document.getElementById('modalDescription').innerText = data.descripcion || 'Sin descripción técnica asignada.';
@@ -1561,7 +1575,7 @@
                                         <div class="project-mini-card">
                                             <div class="d-flex justify-content-between align-items-center mb-2">
                                                 <span class="fw-bold text-white" style="font-size: 0.92rem;">${m.name || m.title || 'Hito'}</span>
-                                                <span class="font-mono text-info fw-bold" style="font-size: 0.95rem;">$${parseFloat(m.cost || 0).toFixed(2)} USD</span>
+                                                <span class="font-mono text-info fw-bold" style="font-size: 0.95rem;">$${parseFloat(m.cost || 0).toFixed(2)} ${m.currency || currentProjectDataCurrency || "MXN"}</span>
                                             </div>
                                             <div class="d-flex justify-content-between align-items-center mt-3 pt-2" style="border-top: 1px solid rgba(255,255,255,0.04);">
                                                 <div>${receiptLink}</div>
@@ -1609,6 +1623,7 @@
                                         let iconClass = 'fa-file-alt text-info';
                                         if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) iconClass = 'fa-file-archive text-warning';
                                         else if (['pdf'].includes(ext)) iconClass = 'fa-file-pdf text-danger';
+                                        else if (['ppt', 'pptx'].includes(ext)) iconClass = 'fa-file-powerpoint text-warning';
                                         else if (['apk', 'exe'].includes(ext)) iconClass = 'fa-android text-success';
                                         else if (['png', 'jpg', 'jpeg', 'svg', 'webp'].includes(ext)) iconClass = 'fa-file-image text-cyan';
                                         else if (['mp4', 'webm', 'mov'].includes(ext)) iconClass = 'fa-file-video text-purple';
@@ -2001,6 +2016,7 @@
             fetch(`{{ url('/console/api/proyectos') }}/${currentOpenProjectId}`)
                 .then(res => res.json())
                 .then(data => {
+                    currentProjectDataCurrency = data.currency || 'MXN';
                     currentProjectMilestonesData = data.milestones || [];
 
                     // Re-render Hitos
@@ -2056,7 +2072,7 @@
                                     <div class="project-mini-card">
                                         <div class="d-flex justify-content-between align-items-center mb-2">
                                             <span class="fw-bold text-white" style="font-size: 0.92rem;">${m.name || m.title || 'Hito'}</span>
-                                            <span class="font-mono text-info fw-bold" style="font-size: 0.95rem;">$${parseFloat(m.cost || 0).toFixed(2)} USD</span>
+                                            <span class="font-mono text-info fw-bold" style="font-size: 0.95rem;">$${parseFloat(m.cost || 0).toFixed(2)} ${m.currency || currentProjectDataCurrency || "MXN"}</span>
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center mt-3 pt-2" style="border-top: 1px solid rgba(255,255,255,0.04);">
                                             <div>${receiptLink}</div>
@@ -2107,6 +2123,7 @@
                                 let iconClass = 'fa-file-alt text-info';
                                 if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) iconClass = 'fa-file-archive text-warning';
                                 else if (['pdf'].includes(ext)) iconClass = 'fa-file-pdf text-danger';
+                                else if (['ppt', 'pptx'].includes(ext)) iconClass = 'fa-file-powerpoint text-warning';
                                 else if (['apk', 'exe'].includes(ext)) iconClass = 'fa-android text-success';
                                 else if (['png', 'jpg', 'jpeg', 'svg', 'webp'].includes(ext)) iconClass = 'fa-file-image text-cyan';
                                 else if (['mp4', 'webm', 'mov'].includes(ext)) iconClass = 'fa-file-video text-purple';
@@ -2336,11 +2353,58 @@
         '04 / Despliegue & Entrega Final'
     ];
 
+    let selectedMilestonesCurrency = 'MXN';
+    let currentProjectDataCurrency = 'MXN';
+
+    function setMilestonesCurrency(currency) {
+        selectedMilestonesCurrency = (currency === 'USD') ? 'USD' : 'MXN';
+
+        const btnMXN = document.getElementById('btnCurrencyMXN');
+        const btnUSD = document.getElementById('btnCurrencyUSD');
+
+        if (btnMXN && btnUSD) {
+            if (selectedMilestonesCurrency === 'MXN') {
+                btnMXN.style.background = '#00d4ff';
+                btnMXN.style.color = '#030712';
+                btnMXN.style.border = '1px solid #00d4ff';
+                btnMXN.style.boxShadow = '0 0 10px rgba(0, 212, 255, 0.4)';
+
+                btnUSD.style.background = 'transparent';
+                btnUSD.style.color = '#94a3b8';
+                btnUSD.style.border = '1px solid transparent';
+                btnUSD.style.boxShadow = 'none';
+            } else {
+                btnUSD.style.background = '#00d4ff';
+                btnUSD.style.color = '#030712';
+                btnUSD.style.border = '1px solid #00d4ff';
+                btnUSD.style.boxShadow = '0 0 10px rgba(0, 212, 255, 0.4)';
+
+                btnMXN.style.background = 'transparent';
+                btnMXN.style.color = '#94a3b8';
+                btnMXN.style.border = '1px solid transparent';
+                btnMXN.style.boxShadow = 'none';
+            }
+        }
+
+        // Actualizar los tags de moneda en cada fila de hitos
+        document.querySelectorAll('.milestone-currency-label').forEach(el => {
+            el.innerText = `$ ${selectedMilestonesCurrency}`;
+        });
+
+        calculateMilestonesTotal();
+    }
+
     function openMilestonesModal() {
         if (!currentOpenProjectId) return;
 
         const container = document.getElementById('milestonesRowsContainer');
         if (container) container.innerHTML = '';
+
+        // Moneda por defecto: MXN (ideal para clientes locales/México), o la previamente configurada
+        const initialCurrency = (currentProjectMilestonesData && currentProjectMilestonesData.length > 0 && currentProjectMilestonesData[0].currency)
+            || currentProjectDataCurrency
+            || 'MXN';
+        setMilestonesCurrency(initialCurrency);
 
         if (currentProjectMilestonesData && currentProjectMilestonesData.length > 0) {
             currentProjectMilestonesData.forEach(m => {
@@ -2415,9 +2479,9 @@
             <div class="flex-grow-1">
                 <input type="text" class="form-control milestone-name-input" value="${name}" placeholder="Nombre del hito o fase" required style="background: #030712; border: 1px solid rgba(255,255,255,0.1); color: #fff; font-size: 0.82rem; padding: 6px 10px; border-radius: 6px;">
             </div>
-            <div style="width: 140px;" class="flex-shrink-0">
+            <div style="width: 155px;" class="flex-shrink-0">
                 <div class="input-group input-group-sm">
-                    <span class="input-group-text font-mono" style="background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.25); color: #00d4ff; font-size: 0.75rem; padding: 4px 6px;">$</span>
+                    <span class="input-group-text font-mono milestone-currency-label" style="background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.25); color: #00d4ff; font-size: 0.72rem; padding: 4px 6px;">$ ${selectedMilestonesCurrency}</span>
                     <input type="number" step="0.01" min="0" class="form-control font-mono milestone-cost-input" value="${cost !== '' ? parseFloat(cost) : ''}" placeholder="0.00" required oninput="calculateMilestonesTotal()" style="background: #030712; border: 1px solid rgba(0, 212, 255, 0.25); color: #00d4ff; font-weight: 600; font-size: 0.82rem; padding: 6px 8px;">
                 </div>
             </div>
@@ -2461,7 +2525,7 @@
         });
         const totalEl = document.getElementById('milestonesTotalSum');
         if (totalEl) {
-            totalEl.innerText = `$${sum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+            totalEl.innerText = `$${sum.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${selectedMilestonesCurrency}`;
         }
     }
 
@@ -2499,11 +2563,15 @@
                 'Accept': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: JSON.stringify({ milestones: milestonesData })
+            body: JSON.stringify({ 
+                currency: selectedMilestonesCurrency,
+                milestones: milestonesData 
+            })
         })
         .then(res => res.json())
         .then(data => {
             if (data.success) {
+                currentProjectDataCurrency = data.currency || selectedMilestonesCurrency;
                 currentProjectMilestonesData = data.milestones || [];
                 closeMilestonesModal();
                 reloadCurrentProjectData();

@@ -316,4 +316,40 @@ class ClickUpService
             'members' => $synced,
         ];
     }
+
+    /**
+     * Registra un lead público como tarea en la lista configurada de ClickUp.
+     */
+    public function createLeadTask(\App\Models\Lead $lead): ?string
+    {
+        $leadsListId = config('services.clickup.leads_list_id');
+        if (empty($this->token) || empty($leadsListId)) {
+            return null;
+        }
+
+        try {
+            $title = 'Lead Web: ' . ($lead->empresa ?: $lead->email);
+            $description = "Empresa: " . ($lead->empresa ?: 'No especificada') . "\n"
+                . "Correo: {$lead->email}\n"
+                . "Asunto: " . ($lead->asunto ?: 'Consultoría General') . "\n"
+                . "IP: {$lead->ip_address}\n\n"
+                . "Mensaje:\n{$lead->mensaje}";
+
+            $response = $this->client()->post("{$this->baseUrl}/list/{$leadsListId}/task", [
+                'name' => $title,
+                'description' => $description,
+                'tags' => ['st-web-lead'],
+            ]);
+
+            if ($response->successful()) {
+                return (string) $response->json('id');
+            }
+
+            Log::warning('ClickUp: No se pudo crear tarea de lead - ' . $response->body());
+        } catch (\Throwable $e) {
+            Log::warning('ClickUp: Excepción creando tarea de lead - ' . $e->getMessage());
+        }
+
+        return null;
+    }
 }

@@ -17,6 +17,7 @@ class Milestone extends Model
         'project_id',
         'name',
         'cost',
+        'currency',
         'is_paid',
         'due_date',
         'status',

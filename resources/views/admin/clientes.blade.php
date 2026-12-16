@@ -67,6 +67,8 @@
 
     .table-custom {
         color: white !important;
+        width: 100% !important;
+        margin-bottom: 0 !important;
     }
 
     .table-custom thead,
@@ -81,31 +83,41 @@
         font-family: 'JetBrains Mono', monospace;
         color: #38bdf8 !important;
         text-transform: uppercase;
-        font-size: 0.72rem;
-        letter-spacing: 2px;
-        padding: 18px 14px !important;
+        font-size: 0.68rem;
+        letter-spacing: 1px;
+        padding: 14px 10px !important;
         font-weight: 700;
+        white-space: nowrap;
     }
 
     .table-custom td {
         background: transparent !important;
         background-color: transparent !important;
-        padding: 16px 14px !important;
+        padding: 14px 10px !important;
         border-color: rgba(255, 255, 255, 0.04) !important;
         vertical-align: middle;
     }
 
+    .card-glass-neon.table-card-padded {
+        padding: 28px 22px !important;
+    }
+
+    .table-responsive-clean {
+        overflow-x: hidden !important;
+        width: 100% !important;
+    }
+
     .client-avatar-badge {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
         background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(138, 43, 226, 0.2));
         border: 1px solid rgba(6, 182, 212, 0.3);
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 0.8rem;
+        font-size: 0.75rem;
         font-weight: 700;
         color: #38bdf8;
         flex-shrink: 0;
@@ -130,7 +142,7 @@
 </style>
 
 <div class="admin-viewport">
-    <div class="container mt-4" style="max-width: 1200px;">
+    <div class="container mt-4" style="max-width: 1280px;">
         <div class="row mb-4">
             <div class="col-md-12" style="position: relative; z-index: 5;">
                 <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #22d3ee; letter-spacing: 2px; text-transform: uppercase; font-weight: 700;">

@@ -13,6 +13,7 @@ class Asset extends Model
         'nombre',
         'path',
         'tipo',
+        'sha256',
         'assetable_id',
         'assetable_type',
     ];

@@ -1,5 +1,14 @@
 @extends('adminlte::master')
 
+@section('meta_tags')
+    {{-- Favicon Corporativo Oficial para Panel Administrativo --}}
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=5">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicons/favicon-32x32.png') }}?v=5">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicons/favicon-16x16.png') }}?v=5">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=5">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicons/apple-icon-180x180.png') }}?v=5">
+@stop
+
 @inject('layoutHelper', 'JeroenNoten\LaravelAdminLte\Helpers\LayoutHelper')
 @inject('adminlte', 'JeroenNoten\LaravelAdminLte\AdminLte')
 
@@ -806,8 +815,7 @@
     </div>
 
     <footer class="main-footer">
-        <strong>&copy; {{ date('Y') }} <a href="/home" style="color: #00d4ff;">SOFTWARE TECH</a> | INNOVATION LAB |
-            V4.5</strong>
+        <strong>&copy; {{ date('Y') }} <a href="{{ route('home') }}" style="color: #00d4ff;">SOFTWARE TECHNOLOGIES</a> | INGENIERÍA DE SOFTWARE &amp; CIBERSEGURIDAD</strong>
     </footer>
 </div>
 @stop

@@ -813,6 +813,16 @@
                                 </div>
                             </div>
                         </div>
+
+                        @if(empty($isTwoFactorActive))
+                            <div class="mt-2">
+                                <label class="form-label-cyber mb-1" style="font-size: 0.65rem;">Código de Verificación (6 dígitos)</label>
+                                <input type="text" name="two_factor_code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" class="form-control form-control-sm input-cyber font-mono text-center" placeholder="000000" style="letter-spacing: 3px;">
+                                @error('two_factor_code')
+                                    <div class="text-danger mt-1" style="font-size: 0.7rem;">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        @endif
                     </form>
                 </div>
 

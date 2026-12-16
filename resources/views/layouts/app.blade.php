@@ -14,10 +14,13 @@
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#030712">
 
-    {{-- Favicon Corporativo (Ultra-visible vector SVG & PNG Fallback) --}}
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=4">
-    <link rel="alternate icon" type="image/png" href="{{ asset('images/Software-Technologies_Isotipo-SinFondo.png') }}?v=4">
-    <link rel="apple-touch-icon" href="{{ asset('images/Software-Technologies_Isotipo-SinFondo.png') }}?v=4">
+    {{-- Favicon Corporativo Oficial (Multi-resolución ICO, SVG vectorial y PNG Fallbacks) --}}
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=5">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicons/favicon-32x32.png') }}?v=5">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicons/favicon-16x16.png') }}?v=5">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=5">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('favicons/apple-icon-180x180.png') }}?v=5">
+    <link rel="manifest" href="{{ asset('favicons/manifest.json') }}">
 
     {{-- Open Graph / Tarjetas para WhatsApp, Facebook, LinkedIn, Slack --}}
     <meta property="og:type" content="website">

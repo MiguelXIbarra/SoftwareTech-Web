@@ -1,59 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Plataforma Central ST-Web (`SoftwareTech-Web`)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Software Technologies • Ingeniería de Software & Ciberseguridad Defensiva**
 
-## About Laravel
+Plataforma web corporativa y portal operativo B2B de **Software Technologies**, construida sobre **Laravel 12 (PHP 8.2+)**, **Blade + Tailwind CSS + Vite**, con consola administrativa interna, portal de clientes por hitos (esquema **50/50**), pasarelas de pago (**Stripe**, **PayPal** y **SPEI**), autenticación **2FA TOTP (RFC 6238)**, sincronización bidireccional con **ClickUp** y soporte de failover de base de datos.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🏛️ Arquitectura por Capas
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* **Rutas Modulares (`routes/`):**
+  * `web.php`: Landing corporativa, captación de leads, avisos legales (LFPDPPP) y descargas autenticadas.
+  * `auth.php`: Login con bloqueo anti-fuerza bruta, desafío 2FA TOTP y activación por token con expiración.
+  * `portal.php`: Portal privado para clientes B2B (`dashboard`, revisión/aprobación de hitos, pagos y configuración).
+  * `admin.php`: Consola operativa (`/console/*`) con RBAC (`superadmin`, `admin`, `empleado`).
+  * `webhooks.php`: Endpoints firmados para Stripe, PayPal y ClickUp.
+* **Controladores HTTP (`app/Http/Controllers/`):**
+  * `Admin/` (`AdminDashboardController`, `AdminProjectController`, `AdminTeamController`, `AdminClientController`, `AdminSettingsController`, `ClickUpSyncController`)
+  * `Portal/` (`PortalDashboardController`, `PortalSettingsController`, `MilestoneReviewController`)
+  * `Auth/` (`LoginController`, `ActivationController`)
+  * `Webhook/` (`ClickUpWebhookController`, `PaymentWebhookController`)
+  * Generales (`HomeController`, `AssetController`, `PaymentController`)
+* **Validación (`app/Http/Requests/`):** `ContactRequest`, `StoreProjectRequest`, `UpdateProjectRequest`, `StoreTeamMemberRequest`, `UpdateTeamMemberRequest`, `UpdateProfileRequest`, `UpdatePasswordRequest`.
+* **Servicios de Negocio (`app/Services/`):** `ProjectMilestoneService`, `PaymentGatewayService`, `ClickUpService`, `NotificationService`, `TwoFactorService`, `DatabaseFailoverService`, `FileService`.
+* **Modelos y Seguridad (`app/Models/`, `app/Casts/`, `app/Policies/`):** `User`, `Project`, `Milestone`, `Payment`, `Asset` (con hash SHA-256), `Lead`, `ActivityLog`, `WebhookLog`, `Email`, `TeamCorporation`, `LabPost`, cast `SafeEncrypted` y `ProjectPolicy`.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🚀 Puesta en Marcha Local
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Copia `.env.example` a `.env` y configura tus credenciales (base de datos, Stripe, PayPal, ClickUp, SMTP y `WHATSAPP_NUMBER`).
+2. Instala dependencias y ejecuta migraciones:
+   ```bash
+   composer install
+   npm install
+   php artisan key:generate
+   php artisan migrate
+   ```
+3. Inicia desarrollo con el lanzador unificado [`run_dev.bat`](file:///C:/Software%20Technologies/Desarrollo%20de%20Software%20Corporativo/SoftwareTech-Web/run_dev.bat) (o [`run_st_web.bat`](file:///C:/Software%20Technologies/run_st_web.bat) en la raíz corporativa):
+   * **Backend Laravel:** `http://127.0.0.1:8000`
+   * **Vite HMR:** `http://localhost:5173`
+   * **Consola Admin:** `http://127.0.0.1:8000/console/dashboard`
+   * **Portal Clientes:** `http://127.0.0.1:8000/portal/dashboard`
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 🧪 Pruebas Automatizadas
 
-### Premium Partners
+La suite de pruebas (`phpunit.xml`) ejecuta sobre SQLite en memoria (`:memory:`):
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+```bash
+php artisan test
+```
 
-## Contributing
+Incluye cobertura de control de acceso RBAC, bloqueo anti-fuerza bruta, expiración de activación, verificación HMAC de webhooks (ClickUp y Stripe), 2FA TOTP, idempotencia de pagos y registro de activos SHA-256.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## 🔄 Scripts de Operación y Sincronización (`scripts/`)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+* [`scripts/run_sync.bat`](file:///C:/Software%20Technologies/Desarrollo%20de%20Software%20Corporativo/SoftwareTech-Web/scripts/run_sync.bat): Ejecuta `php artisan db:sync`.
+* [`scripts/sync_scheduler.vbs`](file:///C:/Software%20Technologies/Desarrollo%20de%20Software%20Corporativo/SoftwareTech-Web/scripts/sync_scheduler.vbs): Ejecuta `php artisan schedule:run` en segundo plano para el Programador de Tareas de Windows.

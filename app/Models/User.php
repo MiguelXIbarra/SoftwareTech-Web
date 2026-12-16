@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use App\Casts\SafeEncrypted;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Project;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -18,6 +20,7 @@ class User extends Authenticatable
         'role',
         'clickup_user_id',
         'activation_token',
+        'activation_token_expires_at',
         'active',
         'two_factor_secret',
         'two_factor_confirmed_at',
@@ -31,6 +34,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'activation_token',
         'two_factor_secret',
         'two_factor_recovery_codes',
     ];
@@ -39,6 +43,9 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'activation_token_expires_at' => 'datetime',
+            'two_factor_secret' => SafeEncrypted::class,
+            'two_factor_recovery_codes' => SafeEncrypted::class,
             'two_factor_confirmed_at' => 'datetime',
             'last_login_at' => 'datetime',
             'notification_preferences' => 'array',

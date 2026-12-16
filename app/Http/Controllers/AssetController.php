@@ -77,12 +77,14 @@ class AssetController extends Controller
         }
 
         // Guardar archivo en storage/app/public/proyectos/{id}/entregables
+        $sha256 = hash_file('sha256', $file->getRealPath());
         $path = $file->store("proyectos/{$proyecto->id}/entregables", 'public');
 
         $asset = Asset::create([
             'nombre'         => $nombreFinal,
             'path'           => $path,
             'tipo'           => $tipo,
+            'sha256'         => $sha256,
             'assetable_id'   => $proyecto->id,
             'assetable_type' => Project::class,
         ]);
@@ -96,6 +98,7 @@ class AssetController extends Controller
                     'nombre'     => $asset->nombre,
                     'path'       => $asset->path,
                     'tipo'       => $asset->tipo,
+                    'sha256'     => $asset->sha256,
                     'url'        => asset('storage/' . $asset->path),
                     'download'   => route('assets.download', $asset->id),
                     'created_at' => $asset->created_at->format('d/m/Y H:i'),
@@ -131,6 +134,7 @@ class AssetController extends Controller
         ]);
 
         $file = $request->file('comprobante');
+        $sha256 = hash_file('sha256', $file->getRealPath());
         $path = $file->store("hitos/{$milestone->id}/comprobantes", 'public');
         $extension = strtolower($file->getClientOriginalExtension());
 
@@ -139,6 +143,7 @@ class AssetController extends Controller
             'nombre'         => 'Comprobante_' . str_replace(' ', '_', $milestone->name ?? $milestone->title ?? 'Hito') . '.' . $extension,
             'path'           => $path,
             'tipo'           => 'Comprobante de Pago',
+            'sha256'         => $sha256,
             'assetable_id'   => $milestone->id,
             'assetable_type' => Milestone::class,
         ]);
@@ -211,7 +216,12 @@ class AssetController extends Controller
         // Limpiar caracteres no válidos para el nombre de archivo en descarga
         $cleanFilename = str_replace(['"', "'", '/', '\\', ':', '*', '?', '<', '>', '|'], '_', $filename);
 
-        return response()->download($fullPath, $cleanFilename);
+        $headers = [];
+        if (!empty($asset->sha256)) {
+            $headers['X-File-SHA256'] = $asset->sha256;
+        }
+
+        return response()->download($fullPath, $cleanFilename, $headers);
     }
 
     /**

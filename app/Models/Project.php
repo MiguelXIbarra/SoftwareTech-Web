@@ -13,9 +13,11 @@ class Project extends Model
 
     protected $fillable = [
         'nombre',
+        'modulo',
         'descripcion',
         'servicio',
         'estado',
+        'currency',
         'priority',
         'progreso',
         'siguiente_entrega',
@@ -60,5 +62,30 @@ class Project extends Model
     {
         return $this->hasMany(WebhookLog::class)->orderBy('created_at', 'desc');
     }
-}
 
+    /**
+     * Scope: Ordena los proyectos corporativos por severidad/prioridad y fecha de entrega.
+     */
+    public function scopeOrderedByPriority($query)
+    {
+        $priorityOrderSql = "CASE 
+            WHEN LOWER(priority) = 'critico' THEN 1 
+            WHEN LOWER(priority) = 'alto' THEN 2 
+            WHEN LOWER(priority) = 'medio' THEN 3 
+            WHEN LOWER(priority) = 'bajo' THEN 4 
+            ELSE 5 
+        END";
+
+        $dateOrderSql = "CASE WHEN siguiente_entrega IS NULL THEN 1 ELSE 0 END, siguiente_entrega ASC";
+
+        return $query->orderByRaw($priorityOrderSql)->orderByRaw($dateOrderSql);
+    }
+
+    /**
+     * Scope: Filtra únicamente proyectos en desarrollo o pruebas activas.
+     */
+    public function scopeActive($query)
+    {
+        return $query->whereIn('estado', ['En Desarrollo', 'En Pruebas']);
+    }
+}

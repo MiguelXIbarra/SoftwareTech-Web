@@ -92,7 +92,7 @@
                                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
                                             <tr>
                                                 <td style="color: #64748b; font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">Importe</td>
-                                                <td align="right" style="color: #34d399; font-size: 0.95rem; font-weight: 800;">${{ number_format($milestone->cost, 2) }} USD</td>
+                                                <td align="right" style="color: #34d399; font-size: 0.95rem; font-weight: 800;">${{ number_format($milestone->cost, 2) }} {{ $milestone->currency ?? $project->currency ?? "MXN" }}</td>
                                             </tr>
                                         </table>
                                     </td>

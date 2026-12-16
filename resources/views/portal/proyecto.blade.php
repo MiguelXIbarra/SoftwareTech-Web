@@ -556,6 +556,7 @@
                                     $extension = pathinfo($asset->path, PATHINFO_EXTENSION);
                                     $icono = 'fa-file-alt';
                                     if (in_array(strtolower($extension), ['pdf'])) $icono = 'fa-file-pdf text-danger';
+                                    elseif (in_array(strtolower($extension), ['ppt', 'pptx'])) $icono = 'fa-file-powerpoint text-warning';
                                     elseif (in_array(strtolower($extension), ['zip', 'rar', 'tar', 'gz'])) $icono = 'fa-file-archive text-warning';
                                     elseif (in_array(strtolower($extension), ['apk'])) $icono = 'fa-android text-success';
                                     elseif (in_array(strtolower($asset->tipo), ['imagen', 'image'])) $icono = 'fa-file-image text-info';
@@ -662,7 +663,7 @@
 
                                         <div class="text-end">
                                             <span class="font-mono text-info fw-bold" style="font-size: 1.15rem;">
-                                                ${{ number_format($milestone->cost, 2) }} USD
+                                                ${{ number_format($milestone->cost, 2) }} {{ $milestone->currency ?? $proyecto->currency ?? "MXN" }}
                                             </span>
                                             @if($milestone->due_date)
                                                 <div class="font-mono" style="font-size: 0.72rem; color: rgba(255,255,255,0.45);">
@@ -703,7 +704,7 @@
                                                     <i class="fas fa-file-pdf text-danger me-1"></i> Recibo PDF
                                                 </a>
                                             @else
-                                                <button type="button" class="btn btn-sm btn-pay-now" onclick="abrirModalPago({{ $milestone->id }}, '{{ addslashes($milestone->name ?? $milestone->title) }}', '{{ number_format($milestone->cost, 2, '.', '') }}', 'PROY-{{ $proyecto->id }}-H{{ $milestone->id }}')">
+                                                <button type="button" class="btn btn-sm btn-pay-now" onclick="abrirModalPago({{ $milestone->id }}, '{{ addslashes(str_replace(["\r", "\n"], ' ', $milestone->name ?? $milestone->title ?? 'Hito')) }}', '{{ number_format($milestone->cost, 2, '.', '') }}', 'PROY-{{ $proyecto->id }}-H{{ $milestone->id }}', '{{ $milestone->currency ?? $proyecto->currency ?? 'MXN' }}')">
                                                     <i class="fas fa-wallet me-1"></i> Pagar Hito
                                                 </button>
                                             @endif
@@ -908,7 +909,7 @@
                 <div class="d-flex justify-content-between align-items-center p-3 mb-4" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;">
                     <div>
                         <span class="text-white-50 small d-block">Monto a Liquidar</span>
-                        <span class="font-mono text-white fw-bold" id="modalMilestoneCost" style="font-size: 1.3rem;">$0.00 USD</span>
+                        <span class="font-mono text-white fw-bold" id="modalMilestoneCost" style="font-size: 1.3rem;">$0.00 MXN</span>
                     </div>
                     <div class="text-end">
                         <span class="text-white-50 small d-block">Proyecto</span>
@@ -916,13 +917,16 @@
                     </div>
                 </div>
 
-                <!-- Selector de Pestañas Híbridas -->
+                <!-- Selector de Pestañas Híbridas (SPEI / Stripe / PayPal) -->
                 <div class="d-flex gap-2 mb-4">
                     <button type="button" class="pay-tab-btn active flex-fill text-center" id="tabBtnTransfer" onclick="cambiarTabPago('transfer')">
-                        <i class="fas fa-university me-1"></i> Transferencia SPEI
+                        <i class="fas fa-university me-1"></i> SPEI
                     </button>
-                    <button type="button" class="pay-tab-btn flex-fill text-center" id="tabBtnCard" onclick="cambiarTabPago('card')">
-                        <i class="fas fa-credit-card me-1"></i> Tarjeta Online
+                    <button type="button" class="pay-tab-btn flex-fill text-center" id="tabBtnStripe" onclick="cambiarTabPago('stripe')">
+                        <i class="fab fa-stripe-s me-1"></i> Stripe
+                    </button>
+                    <button type="button" class="pay-tab-btn flex-fill text-center" id="tabBtnPayPal" onclick="cambiarTabPago('paypal')">
+                        <i class="fab fa-paypal me-1"></i> PayPal
                     </button>
                 </div>
 
@@ -979,47 +983,56 @@
                     </form>
                 </div>
 
-                <!-- CONTENIDO PESTAÑA 2: PAGO CON TARJETA -->
-                <div id="tabContentCard" style="display: none;">
-                    <form action="" method="POST" id="cardPaymentForm">
-                        @csrf
+                <!-- CONTENIDO PESTAÑA 2: PAGO CON STRIPE (TARJETA / 3DS) -->
+                <div id="tabContentStripe" style="display: none;">
+                    <div class="p-4 text-center" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px;">
                         <div class="mb-3">
-                            <label class="form-label modal-label-bright mb-1">Nombre del Titular</label>
-                            <input type="text" name="card_name" class="form-control form-glass py-2" required placeholder="" autocomplete="cc-name">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label modal-label-bright mb-1">Número de Tarjeta</label>
-                            <div class="input-group">
-                                <input type="text" name="card_number" class="form-control form-glass py-2 font-mono" required placeholder="" maxlength="19" autocomplete="cc-number">
-                                <span class="input-group-text" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); color: rgba(255,255,255,0.6);">
-                                    <i class="fab fa-cc-visa me-1"></i> <i class="fab fa-cc-mastercard"></i>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="row g-2 mb-4">
-                            <div class="col-4">
-                                <label class="form-label modal-label-bright mb-1">Mes</label>
-                                <input type="text" name="exp_month" class="form-control form-glass py-2 font-mono text-center" placeholder="MM" maxlength="2" required>
-                            </div>
-                            <div class="col-4">
-                                <label class="form-label modal-label-bright mb-1">Año</label>
-                                <input type="text" name="exp_year" class="form-control form-glass py-2 font-mono text-center" placeholder="AA" maxlength="2" required>
-                            </div>
-                            <div class="col-4">
-                                <label class="form-label modal-label-bright mb-1">CVV</label>
-                                <input type="password" name="cvv" class="form-control form-glass py-2 font-mono text-center" placeholder="CVV" maxlength="4" required autocomplete="cc-csc">
-                            </div>
-                        </div>
-
-                        <button type="submit" class="btn btn-info w-100 py-2.5 fw-bold text-white font-mono" style="background: #06b6d4; border: none; border-radius: 12px; box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);">
-                            <i class="fas fa-lock me-1"></i> Pagar <span id="btnPayCardAmount">$0.00</span> USD Seguro
-                        </button>
-                        <div class="text-center mt-2">
-                            <span style="font-size: 0.68rem; color: #94a3b8;">
-                                <i class="fas fa-shield-alt text-info me-1"></i> Transacción cifrada de extremo a extremo SSL 256-bit
+                            <span class="d-inline-flex align-items-center justify-content-center" style="width: 52px; height: 52px; border-radius: 50%; background: rgba(99, 91, 255, 0.14); border: 1px solid rgba(99, 91, 255, 0.35); color: #818cf8; font-size: 1.4rem;">
+                                <i class="fas fa-credit-card"></i>
                             </span>
                         </div>
-                    </form>
+                        <h6 class="fw-bold text-white mb-2">Stripe Checkout (Tarjeta Crédito / Débito)</h6>
+                        <p class="small text-muted mb-3" style="line-height: 1.6; max-width: 420px; margin: 0 auto; color: #94a3b8 !important;">
+                            Serás redirigido al entorno seguro y certificado <strong>PCI-DSS Nivel 1</strong> de Stripe con validación 3D Secure. Software Tech nunca almacena datos de tu tarjeta.
+                        </p>
+                        @if(empty($stripeConfigured))
+                            <div class="alert py-2 px-3 mb-3 small text-warning" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px;">
+                                <i class="fas fa-key me-1"></i> Modo previo a producción: configurar <code>STRIPE_SECRET</code> en <code>.env</code>.
+                            </div>
+                        @endif
+                        <form action="" method="POST" id="stripeCheckoutForm">
+                            @csrf
+                            <button type="submit" class="btn w-100 py-2.5 fw-bold text-white font-mono" style="background: linear-gradient(135deg, #635bff, #4f46e5); border: none; border-radius: 12px; box-shadow: 0 0 20px rgba(99, 91, 255, 0.35);">
+                                <i class="fab fa-stripe-s me-2"></i> Pagar <span id="btnPayStripeAmount">$0.00</span> con Stripe
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- CONTENIDO PESTAÑA 3: PAGO CON PAYPAL -->
+                <div id="tabContentPayPal" style="display: none;">
+                    <div class="p-4 text-center" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px;">
+                        <div class="mb-3">
+                            <span class="d-inline-flex align-items-center justify-content-center" style="width: 52px; height: 52px; border-radius: 50%; background: rgba(0, 112, 186, 0.15); border: 1px solid rgba(0, 156, 222, 0.35); color: #38bdf8; font-size: 1.4rem;">
+                                <i class="fab fa-paypal"></i>
+                            </span>
+                        </div>
+                        <h6 class="fw-bold text-white mb-2">PayPal Checkout</h6>
+                        <p class="small text-muted mb-3" style="line-height: 1.6; max-width: 420px; margin: 0 auto; color: #94a3b8 !important;">
+                            Liquida con tu saldo PayPal o tarjetas bancarias con protección al comprador. El hito se acreditará automáticamente tras la captura.
+                        </p>
+                        @if(empty($paypalConfigured))
+                            <div class="alert py-2 px-3 mb-3 small text-warning" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px;">
+                                <i class="fas fa-key me-1"></i> Modo previo a producción: configurar <code>PAYPAL_CLIENT_ID</code> / <code>SECRET</code> en <code>.env</code>.
+                            </div>
+                        @endif
+                        <form action="" method="POST" id="paypalCheckoutForm">
+                            @csrf
+                            <button type="submit" class="btn w-100 py-2.5 fw-bold text-white font-mono" style="background: linear-gradient(135deg, #0070ba, #003087); border: none; border-radius: 12px; box-shadow: 0 0 20px rgba(0, 112, 186, 0.35);">
+                                <i class="fab fa-paypal me-2"></i> Pagar <span id="btnPayPayPalAmount">$0.00</span> con PayPal
+                            </button>
+                        </form>
+                    </div>
                 </div>
 
             </div>
@@ -1104,24 +1117,31 @@
 </div>
 
 <script>
-function abrirModalPago(milestoneId, name, cost, ref) {
+function abrirModalPago(milestoneId, name, cost, ref, currency = 'MXN') {
     document.getElementById('modalMilestoneName').innerText = name;
-    document.getElementById('modalMilestoneCost').innerText = '$' + cost + ' USD';
-    document.getElementById('btnPayCardAmount').innerText = '$' + cost;
+    const formattedAmount = '$' + cost + ' ' + (currency || 'MXN');
+    document.getElementById('modalMilestoneCost').innerText = formattedAmount;
+    const btnStripeAmount = document.getElementById('btnPayStripeAmount');
+    if (btnStripeAmount) btnStripeAmount.innerText = formattedAmount;
+    const btnPayPalAmount = document.getElementById('btnPayPayPalAmount');
+    if (btnPayPalAmount) btnPayPalAmount.innerText = formattedAmount;
     document.getElementById('payRefLabel').innerText = ref;
 
     // Configurar URLs dinámicas de los formularios
-    document.getElementById('cardPaymentForm').action = `{{ url('/portal/milestones') }}/${milestoneId}/pay-card`;
+    const stripeForm = document.getElementById('stripeCheckoutForm');
+    if (stripeForm) stripeForm.action = `{{ url('/portal/milestones') }}/${milestoneId}/stripe/checkout`;
+    const paypalForm = document.getElementById('paypalCheckoutForm');
+    if (paypalForm) paypalForm.action = `{{ url('/portal/milestones') }}/${milestoneId}/paypal/create`;
     document.getElementById('receiptUploadForm').action = `{{ url('/portal/milestones') }}/${milestoneId}/comprobante`;
 
     // Configurar enlace dinámico de WhatsApp
-    const waText = encodeURIComponent(`Hola equipo de Software Tech, he realizado la transferencia para liquidar el hito "${name}" por un monto de $${cost} USD para el proyecto "{{ $proyecto->nombre }}" con referencia ${ref}. Adjunto mi comprobante para su validación.`);
+    const waText = encodeURIComponent(`Hola equipo de Software Tech, he realizado la transferencia para liquidar el hito "${name}" por un monto de $${cost} ${currency || 'MXN'} para el proyecto "{{ $proyecto->nombre }}" con referencia ${ref}. Adjunto mi comprobante para su validación.`);
     document.getElementById('btnWhatsAppReceipt').href = `https://wa.me/?text=${waText}`;
 
     // Abrir Modal
     const modalEl = document.getElementById('paymentModal');
     if (window.bootstrap && window.bootstrap.Modal) {
-        const modal = new bootstrap.Modal(modalEl);
+        const modal = bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(modalEl) : new bootstrap.Modal(modalEl);
         modal.show();
     } else {
         modalEl.classList.add('show');
@@ -1134,7 +1154,7 @@ function abrirModalSignOff(milestoneId, name) {
     document.getElementById('signOffForm').action = `{{ url('/portal/milestones') }}/${milestoneId}/approve`;
     const modalEl = document.getElementById('signOffModal');
     if (window.bootstrap && window.bootstrap.Modal) {
-        const modal = new bootstrap.Modal(modalEl);
+        const modal = bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(modalEl) : new bootstrap.Modal(modalEl);
         modal.show();
     } else {
         modalEl.classList.add('show');
@@ -1161,7 +1181,7 @@ function abrirModalFeedback(milestoneId, name) {
     document.getElementById('feedbackForm').action = `{{ url('/portal/milestones') }}/${milestoneId}/request-changes`;
     const modalEl = document.getElementById('feedbackModal');
     if (window.bootstrap && window.bootstrap.Modal) {
-        const modal = new bootstrap.Modal(modalEl);
+        const modal = bootstrap.Modal.getOrCreateInstance ? bootstrap.Modal.getOrCreateInstance(modalEl) : new bootstrap.Modal(modalEl);
         modal.show();
     } else {
         modalEl.classList.add('show');
@@ -1184,22 +1204,19 @@ function cerrarModalFeedback() {
 }
 
 function cambiarTabPago(tab) {
-    const tabTransfer = document.getElementById('tabContentTransfer');
-    const tabCard = document.getElementById('tabContentCard');
-    const btnTransfer = document.getElementById('tabBtnTransfer');
-    const btnCard = document.getElementById('tabBtnCard');
+    const tabs = {
+        transfer: { content: 'tabContentTransfer', btn: 'tabBtnTransfer' },
+        stripe:   { content: 'tabContentStripe',   btn: 'tabBtnStripe' },
+        paypal:   { content: 'tabContentPayPal',   btn: 'tabBtnPayPal' },
+    };
 
-    if (tab === 'transfer') {
-        tabTransfer.style.display = 'block';
-        tabCard.style.display = 'none';
-        btnTransfer.classList.add('active');
-        btnCard.classList.remove('active');
-    } else {
-        tabTransfer.style.display = 'none';
-        tabCard.style.display = 'block';
-        btnTransfer.classList.remove('active');
-        btnCard.classList.add('active');
-    }
+    Object.entries(tabs).forEach(([key, ids]) => {
+        const contentEl = document.getElementById(ids.content);
+        const btnEl = document.getElementById(ids.btn);
+        const isActive = (key === tab);
+        if (contentEl) contentEl.style.display = isActive ? 'block' : 'none';
+        if (btnEl) btnEl.classList.toggle('active', isActive);
+    });
 }
 
 function copiarTexto(texto, btn) {

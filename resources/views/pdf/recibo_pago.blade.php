@@ -187,7 +187,14 @@
             <td class="meta-box">
                 <h4>DETALLES DE LA TRANSACCIÓN</h4>
                 <p><strong>Estado:</strong> <span style="color: #16a34a; font-weight: bold;">LIQUIDADO / ACREDITADO</span></p>
-                <p><strong>Método de Pago:</strong> {{ $payment && $payment->payment_method === 'card_online' ? 'Tarjeta de Crédito / Débito (En línea)' : 'Transferencia Electrónica SPEI / Bancaria' }}</p>
+                @php
+                    $methodLabel = match($payment->payment_method ?? 'spei') {
+                        'stripe_card', 'card_online' => 'Tarjeta de Crédito / Débito (Stripe)',
+                        'paypal' => 'PayPal Checkout',
+                        default => 'Transferencia Electrónica SPEI / Bancaria',
+                    };
+                @endphp
+                <p><strong>Método de Pago:</strong> {{ $methodLabel }}</p>
                 <p><strong>ID Transacción / Ref:</strong> {{ $payment->transaction_id ?? 'REF-MANUAL-'.$milestone->id }}</p>
                 <p><strong>Fecha de Liquidación:</strong> {{ ($payment->created_at ?? $milestone->updated_at)->format('d/m/Y H:i') }}</p>
             </td>
@@ -200,7 +207,7 @@
                 <th style="width: 10%;">Item</th>
                 <th style="width: 55%;">Descripción del Entregable / Hito</th>
                 <th style="width: 15%; text-align: center;">Estado Sign-Off</th>
-                <th style="width: 20%; text-align: right;">Monto (USD)</th>
+                <th style="width: 20%; text-align: right;">Monto ({{ $milestone->currency ?? "MXN" }})</th>
             </tr>
         </thead>
         <tbody>
@@ -223,7 +230,7 @@
                     @endif
                 </td>
                 <td style="text-align: right; font-weight: bold;">
-                    ${{ number_format($milestone->cost, 2) }} USD
+                    ${{ number_format($milestone->cost, 2) }} {{ $milestone->currency ?? "MXN" }}
                 </td>
             </tr>
         </tbody>
@@ -232,15 +239,15 @@
     <table class="totals-table">
         <tr>
             <td style="text-align: right; color: #64748b;">Subtotal:</td>
-            <td style="text-align: right; font-weight: 600;">${{ number_format($milestone->cost, 2) }} USD</td>
+            <td style="text-align: right; font-weight: 600;">${{ number_format($milestone->cost, 2) }} {{ $milestone->currency ?? "MXN" }}</td>
         </tr>
         <tr>
             <td style="text-align: right; color: #64748b;">Impuestos / Comisiones:</td>
-            <td style="text-align: right; font-weight: 600;">$0.00 USD</td>
+            <td style="text-align: right; font-weight: 600;">$0.00 {{ $milestone->currency ?? "MXN" }}</td>
         </tr>
         <tr class="grand-total">
             <td style="text-align: right;">TOTAL PAGADO:</td>
-            <td style="text-align: right;">${{ number_format($milestone->cost, 2) }} USD</td>
+            <td style="text-align: right;">${{ number_format($milestone->cost, 2) }} {{ $milestone->currency ?? "MXN" }}</td>
         </tr>
     </table>
 

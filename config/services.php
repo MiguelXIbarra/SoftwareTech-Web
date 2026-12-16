@@ -38,6 +38,7 @@ return [
     'clickup' => [
         'token' => env('CLICK_UP_API_TOKEN'),
         'folder_id' => env('CLICK_UP_FOLDER_ID'),
+        'leads_list_id' => env('CLICK_UP_LEADS_LIST_ID'),
         'webhook_secret' => env('CLICK_UP_WEBHOOK_SECRET'),
     ],
 
@@ -46,11 +47,28 @@ return [
         'service_key' => env('SUPABASE_SERVICE_KEY'),
     ],
 
+    'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+    ],
+
+    'paypal' => [
+        'mode' => env('PAYPAL_MODE', 'sandbox'),
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+    ],
+
     'bank' => [
-        'banco' => env('BANK_NAME', 'BBVA'),
-        'beneficiario' => env('BANK_BENEFICIARY', 'Miguel Ibarra (Propietario)'),
-        'clabe' => env('BANK_CLABE', '012180015609353103'),
-        'cuenta' => env('BANK_ACCOUNT', '1560935310'),
+        'banco' => env('BANK_NAME', 'Institución Bancaria'),
+        'beneficiario' => env('BANK_BENEFICIARY', 'Software Technologies'),
+        'clabe' => env('BANK_CLABE', ''),
+        'cuenta' => env('BANK_ACCOUNT', ''),
         'rfc' => env('BANK_RFC', null),
+    ],
+
+    'whatsapp' => [
+        'number' => env('WHATSAPP_NUMBER', '523328395366'),
     ],
 ];

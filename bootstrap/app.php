@@ -19,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens([
             'api/clickup/webhook',
             'api/webhooks/clickup',
+            'api/stripe/webhook',
+            'api/paypal/webhook',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

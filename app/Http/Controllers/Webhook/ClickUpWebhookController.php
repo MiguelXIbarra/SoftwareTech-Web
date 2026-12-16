@@ -18,10 +18,15 @@ class ClickUpWebhookController extends Controller
     public function handle(Request $request)
     {
         $webhookSecret = config('services.clickup.webhook_secret');
+        if (app()->environment('production') && empty($webhookSecret)) {
+            Log::error('ClickUp webhook rechazado: CLICK_UP_WEBHOOK_SECRET no está configurado en producción.');
+            return response()->json(['error' => 'Webhook secret no configurado.'], 500);
+        }
+
         if (!empty($webhookSecret)) {
             $headerSignature = $request->header('X-Signature') ?? $request->header('x-signature');
             $computedSignature = hash_hmac('sha256', $request->getContent(), $webhookSecret);
-            if (!hash_equals((string)$computedSignature, (string)$headerSignature)) {
+            if (empty($headerSignature) || !hash_equals((string) $computedSignature, (string) $headerSignature)) {
                 Log::warning('Intento de webhook de ClickUp con firma inválida o no autorizada.');
                 return response()->json(['error' => 'Firma de webhook no válida.'], 401);
             }
@@ -115,9 +120,9 @@ class ClickUpWebhookController extends Controller
         }
 
         try {
-            $response = Http::withHeaders([
+            $response = Http::withoutVerifying()->withHeaders([
                 'Authorization' => $token,
-            ])->timeout(8)->get("https://api.clickup.com/api/v2/list/{$listId}/task", [
+            ])->timeout(25)->get("https://api.clickup.com/api/v2/list/{$listId}/task", [
                 'include_closed' => true
             ]);
 
@@ -142,7 +147,7 @@ class ClickUpWebhookController extends Controller
                     }
                 }
 
-                $nuevoProgreso = round(($closedTasks / $totalTasks) * 100, 1);
+                $nuevoProgreso = (int) round(($closedTasks / $totalTasks) * 100);
             } else {
                 $nuevoProgreso = 0;
             }

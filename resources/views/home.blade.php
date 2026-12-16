@@ -700,8 +700,8 @@
                 </div>
                 <div class="showcase-body">
                     <span class="showcase-tag">Oraculo</span>
-                    <h3 class="showcase-title">Oraculo Chronos Engine</h3>
-                    <p class="showcase-desc">Agente cognitivo avanzado que automatiza flujos de depuración y optimización sintáctica. Analiza de manera predictiva el código fuente para erradicar errores de compilación y fallas de seguridad lógicas antes del despliegue productivo.</p>
+                    <h3 class="showcase-title">Oráculo Chronos Engine</h3>
+                    <p class="showcase-desc">Plataforma de modernización y transmutación segura de sistemas legacy hacia arquitecturas limpias de última generación. Extrae invariantes de negocio, analiza código mediante AST y genera suites de pruebas automáticas con cero regresiones.</p>
                 </div>
             </div>
 
@@ -712,7 +712,7 @@
                 <div class="showcase-body">
                     <span class="showcase-tag">Guardian</span>
                     <h3 class="showcase-title">Guardian Code-Shield</h3>
-                    <p class="showcase-desc">Núcleo perimetral dedicado al blindaje criptográfico de metadatos y bases de datos corporativas. Neutraliza virus, malware y accesos no autorizados, garantizando la máxima integridad y persistencia segura de la información de los clientes.</p>
+                    <p class="showcase-desc">Arquitectura de ciberseguridad defensiva dedicada al blindaje perimetral, autenticación 2FA TOTP, validación criptográfica de webhooks y bitácoras inmutables de auditoría para proteger la integridad de los sistemas corporativos.</p>
                 </div>
             </div>
 
@@ -799,6 +799,13 @@
                                     <i id="btn-icon" class="fas fa-paper-plane"></i>
                                 </button>
                             </div>
+                            <div class="col-12 text-center mt-2">
+                                <small style="font-size: 0.72rem; color: #94a3b8 !important;">
+                                    <i class="fas fa-shield-alt text-info me-1"></i> Al enviar tu solicitud aceptas nuestro 
+                                    <a href="{{ route('legal.privacidad') }}" target="_blank" class="text-info text-decoration-none">Aviso de Privacidad</a> 
+                                    y los <a href="{{ route('legal.terminos') }}" target="_blank" class="text-info text-decoration-none">Términos de Servicio</a>.
+                                </small>
+                            </div>
                         </div>
                     </form>
 
@@ -880,7 +887,16 @@
     </section>
 
     <footer class="main-footer">
-        <strong>&copy; {{ date('Y') }} <a href="#">SOFTWARE TECH</a> | INNOVATION LAB | V4.5</strong>
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+            <div>
+                <strong>&copy; {{ date('Y') }} <a href="{{ route('home') }}">SOFTWARE TECHNOLOGIES</a> | INGENIERÍA DE SOFTWARE &amp; CIBERSEGURIDAD</strong>
+            </div>
+            <div class="d-flex gap-3 small" style="font-size: 0.78rem;">
+                <a href="{{ route('legal.privacidad') }}" class="text-decoration-none" style="color: #94a3b8 !important;">Aviso de Privacidad</a>
+                <span class="text-muted">|</span>
+                <a href="{{ route('legal.terminos') }}" class="text-decoration-none" style="color: #94a3b8 !important;">Términos y Condiciones</a>
+            </div>
+        </div>
     </footer>
 </div>
 

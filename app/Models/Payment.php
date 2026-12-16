@@ -16,8 +16,18 @@ class Payment extends Model
     protected $fillable = [
         'milestone_id',
         'amount',
+        'currency',
         'transaction_id',
         'payment_method',
+        'provider',
+        'status',
+        'provider_reference',
+        'metadata',
+    ];
+
+    protected $casts = [
+        'amount' => 'decimal:2',
+        'metadata' => 'array',
     ];
 
     public function milestone(): BelongsTo

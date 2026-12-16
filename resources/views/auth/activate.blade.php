@@ -155,6 +155,11 @@
             </div>
         @endif
 
+        @if(!empty($tokenExpired))
+            <div class="mt-3">
+                <a href="{{ route('login') }}" class="btn-portal d-inline-block w-100 text-decoration-none py-2.5">Volver al Inicio de Sesión</a>
+            </div>
+        @else
         <form action="{{ route('portal.activate.submit', $token) }}" method="POST">
             @csrf
             <div class="mb-3 text-start">
@@ -177,6 +182,7 @@
             </div>
             <button type="submit" class="btn-portal w-100 border-0 py-2.5">Establecer y Acceder</button>
         </form>
+        @endif
     </div>
 </div>
 

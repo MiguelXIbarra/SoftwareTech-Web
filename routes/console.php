@@ -2,10 +2,21 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Sincronización automática de bases de datos cada 5 minutos (Supabase <-> MySQL local)
+Schedule::command('db:sync --silent')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
+
+// Envío semanal de resumen consolidado los lunes a las 08:00
+Schedule::command('portal:send-weekly-digest')
+    ->weeklyOn(1, '8:00')
+    ->withoutOverlapping();
 
 Artisan::command('clickup:register-webhook {url?}', function ($url = null) {
     $token = config('services.clickup.token');
@@ -87,4 +98,3 @@ Artisan::command('clickup:sync-project {id}', function ($id, \App\Services\Click
     $result = $clickUpService->syncProjectMembers($project);
     $this->line(json_encode($result, JSON_PRETTY_PRINT));
 })->purpose('Sincronizar líder y desarrolladores de un proyecto con su lista de ClickUp');
-

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Http\Requests\ContactRequest;
 use App\Models\Lead;
+use App\Services\ClickUpService;
 
 class HomeController extends Controller
 {
@@ -12,14 +14,9 @@ class HomeController extends Controller
         return view('home');
     }
 
-    public function guardarContacto(Request $request)
+    public function guardarContacto(ContactRequest $request, ClickUpService $clickUpService)
     {
-        $validated = $request->validate([
-            'empresa' => 'nullable|string|max:255',
-            'email' => 'required|email|max:255',
-            'asunto' => 'nullable|string|max:255',
-            'mensaje' => 'required|string|max:5000',
-        ]);
+        $validated = $request->validated();
 
         $lead = Lead::create([
             'empresa' => $validated['empresa'] ?? null,
@@ -29,7 +26,9 @@ class HomeController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
-        $numeroWhatsApp = '523328395366';
+        $clickUpService->createLeadTask($lead);
+
+        $numeroWhatsApp = preg_replace('/\D+/', '', (string) config('services.whatsapp.number', '523328395366')) ?: '523328395366';
         $empresa = $lead->empresa ?? 'No especificada';
         $asunto = $lead->asunto ?? 'Consultoría General';
         
@@ -48,5 +47,15 @@ class HomeController extends Controller
             'message' => '¡Solicitud registrada con éxito! Te estamos redirigiendo a nuestro canal de WhatsApp para darte atención inmediata.',
             'whatsapp_url' => $whatsappUrl,
         ]);
+    }
+
+    public function avisoPrivacidad()
+    {
+        return view('legal.privacidad');
+    }
+
+    public function terminosCondiciones()
+    {
+        return view('legal.terminos');
     }
 }
